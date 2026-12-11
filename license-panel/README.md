@@ -84,10 +84,50 @@ Pode rodar no mesmo servidor do `hbbs`/`hbbr`.
 | Trocar o computador do cliente | página da licença → *Trocar de computador*: o antigo é bloqueado e o serial pode ser ativado no novo |
 | Exportar | **Licenças** → Exportar CSV (abre no Excel) |
 | Auditoria | **Eventos**, e o histórico na página de cada licença |
+| Cobrar e receber | página do cliente → *Cobrar* → envie o link ao cliente (veja *Cobranças e pagamentos*) |
 
 No computador do cliente: na tela inicial aparece o quadro **Licença**; clique em
 **Ativar licença** e digite o serial. No Android, fica em *Configurações →
 Licença*.
+
+## Cobranças e pagamentos
+
+Na página do cliente, **Cobrar** cria uma cobrança de **seriais novos** ou da
+**renovação** das licenças marcadas, com o valor total. O painel mostra um link
+(`PANEL_PUBLIC_URL/pagar/...`) para enviar ao cliente. Nesse link, sem login, o
+cliente **escolhe como pagar** entre as formas configuradas:
+
+| Forma | Como o cliente paga | Confirmação |
+| --- | --- | --- |
+| Pix (`manual`) | Pix copia e cola na chave `PIX_KEY` | você, em **Cobranças** → *Marcar como paga* |
+| Mercado Pago | Pix, cartão, boleto ou saldo, na página do Mercado Pago | automática |
+| PayPal | saldo PayPal ou cartão, na página do PayPal | automática |
+| PicPay | QR Code lido no app PicPay | automática |
+
+Confirmado o pagamento, os seriais são gerados (ou as licenças renovadas) e
+aparecem na mesma página do link. Se o cliente trocar de forma, a cobrança
+anterior é conferida: se já tinha sido paga, vale; se não, é cancelada (o PicPay
+só cancela QR Code não pago, nunca estorna).
+
+A notificação de cada gateway só dispara a conferência: o status, o valor e a
+cobrança são sempre lidos na API do gateway. Para não depender só dela, a página
+do link confere o pagamento ao ser aberta, e **Cobranças → Conferir pagamentos**
+confere todas as pendentes.
+
+**Os gateways precisam alcançar o painel pela internet, com HTTPS.** Numa
+instalação só de rede local, use apenas o Pix (`PAY_METHODS=manual`).
+
+Webhooks a cadastrar em cada gateway:
+
+| Gateway | URL | Onde |
+| --- | --- | --- |
+| Mercado Pago | `PANEL_PUBLIC_URL/webhooks/pagamento/mercadopago` | Suas integrações → aplicação → Webhooks, evento *Pagamentos*; a *assinatura secreta* vai em `MERCADOPAGO_WEBHOOK_SECRET` |
+| PayPal | `PANEL_PUBLIC_URL/webhooks/pagamento/paypal` | developer.paypal.com → app → Webhooks, eventos `CHECKOUT.ORDER.APPROVED` e `PAYMENT.CAPTURE.COMPLETED`; o id do webhook vai em `PAYPAL_WEBHOOK_ID` |
+| PicPay | `PANEL_PUBLIC_URL/webhooks/pagamento/picpay` | painel-empresas.picpay.com → Ajustes → Meu checkout → URL de notificação; o token mostrado vai em `PICPAY_WEBHOOK_TOKEN` |
+
+O PicPay exige CPF/CNPJ e e-mail no cadastro do cliente. O endereço do sandbox
+do PicPay (`ecommerce-api.svcp.ppay.me`) foi tirado da documentação; confirme-o
+na homologação.
 
 ## Marcas por cliente (white-label)
 
@@ -139,6 +179,13 @@ python3 res/branding/apply_brand.py pacote-da-marca.zip   # ou uma pasta com bra
 | `GITHUB_REPO`, `GITHUB_TOKEN`, `GITHUB_REF`, `GITHUB_WORKFLOW` | builds de marca |
 | `PANEL_SECURE_COOKIES` | `0` só para testar sem HTTPS |
 | `PANEL_SECRET_KEY`, `PANEL_SIGNING_KEY` | opcionais; por padrão gerados e guardados em `/data` |
+| `PAY_METHODS` | formas que o cliente pode escolher, ex.: `manual,mercadopago,paypal,picpay`; só aparecem as que têm credenciais (padrão `manual`) |
+| `PAY_REF_PREFIX` | prefixo da referência enviada aos gateways (`BS-12`); use outro num painel de testes que use a mesma conta |
+| `PAY_DUE_DAYS` | prazo do link de pagamento, em dias (7) |
+| `PIX_KEY`, `PIX_NAME`, `PIX_CITY` | Pix copia e cola |
+| `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` | Mercado Pago (Checkout Pro) |
+| `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV`, `PAYPAL_WEBHOOK_ID` | PayPal; `PAYPAL_ENV` é `sandbox` ou `producao` |
+| `PICPAY_CLIENT_ID`, `PICPAY_CLIENT_SECRET`, `PICPAY_ENV`, `PICPAY_WEBHOOK_TOKEN`, `PICPAY_EXPIRY_MIN` | PicPay Checkout; `PICPAY_ENV` é `sandbox` ou `producao` |
 
 ## API
 

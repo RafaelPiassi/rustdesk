@@ -47,6 +47,17 @@ def create_app(config: dict | None = None) -> Flask:
         SESSION_COOKIE_SECURE=os.environ.get("PANEL_SECURE_COOKIES", "1") == "1",
         MAX_CONTENT_LENGTH=8 * 1024 * 1024,
     )
+    # Payments: the methods the customer may choose on a charge's page, and
+    # each gateway's credentials (see payments.py and the README).
+    for name, default in (
+        ("PAY_METHODS", "manual"), ("PAY_REF_PREFIX", "BS"), ("PAY_DUE_DAYS", "7"),
+        ("PIX_KEY", ""), ("PIX_NAME", ""), ("PIX_CITY", ""),
+        ("MERCADOPAGO_ACCESS_TOKEN", ""), ("MERCADOPAGO_WEBHOOK_SECRET", ""),
+        ("PAYPAL_CLIENT_ID", ""), ("PAYPAL_CLIENT_SECRET", ""), ("PAYPAL_ENV", "sandbox"), ("PAYPAL_WEBHOOK_ID", ""),
+        ("PICPAY_CLIENT_ID", ""), ("PICPAY_CLIENT_SECRET", ""), ("PICPAY_ENV", "sandbox"),
+        ("PICPAY_WEBHOOK_TOKEN", ""), ("PICPAY_EXPIRY_MIN", "60"),
+    ):
+        app.config[name] = os.environ.get(name, default)
     if config:
         app.config.update(config)
     proxies = int(os.environ.get("PANEL_TRUSTED_PROXIES", "0"))
@@ -70,5 +81,10 @@ def create_app(config: dict | None = None) -> Flask:
     app.register_blueprint(api.bp)
     app.register_blueprint(web.bp)
     app.register_blueprint(brands.bp)
+
+    from . import billing
+
+    app.register_blueprint(billing.bp)
+    app.register_blueprint(billing.hooks)
     web.register_filters(app)
     return app

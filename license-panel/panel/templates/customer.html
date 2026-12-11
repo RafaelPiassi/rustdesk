@@ -23,6 +23,30 @@
 <h2>Licenças</h2>
 {{ license_table(licenses, show_customer=false) }}
 
+<h2>Cobrar</h2>
+<form method="post" action="{{ url_for('billing.order_create', cid=customer.id) }}" class="card grid">
+  {{ csrf() }}
+  <label>O que cobrar
+    <select name="kind">
+      <option value="new">seriais novos (gerados quando o pagamento for confirmado)</option>
+      <option value="renew">renovação das licenças marcadas abaixo</option>
+    </select>
+  </label>
+  <label>Quantidade (seriais novos) <input name="count" type="number" min="1" max="500" value="1"></label>
+  <label>Validade (dias) <input name="validity_days" type="number" min="1" max="3650" value="{{ default_days }}"></label>
+  <label>Valor total (R$) <input name="amount" inputmode="decimal" placeholder="ex.: 199,90" required></label>
+  <label class="wide">Descrição <small>(opcional; o cliente vê na página de pagamento)</small> <input name="description"></label>
+  {% if licenses %}
+  <fieldset class="wide"><legend>Licenças a renovar</legend>
+    {% for l in licenses %}
+      <label><input type="checkbox" name="license_ids" value="{{ l.id }}"> <span class="mono">{{ l.serial }}</span>
+        <small>{{ l.hostname or STATE_LABELS[l.state] }}{% if l.expires_at %} · vence {{ l.expires_at|date }}{% endif %}</small></label>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  <div class="actions"><button>Criar cobrança e gerar link</button></div>
+</form>
+
 <h2>Dados do cliente</h2>
 <form method="post" action="{{ url_for('web.customer_update', cid=customer.id) }}" class="card grid">
   {{ csrf() }}

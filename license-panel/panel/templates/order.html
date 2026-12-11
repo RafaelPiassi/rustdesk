@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Cobrança #{{ o.id }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('billing.orders') }}">← Cobranças</a></p>
+<h1>Cobrança #{{ o.id }} <span class="badge {{ {'paid': 'active', 'pending': 'expiring', 'canceled': 'revoked'}[o.status] }}">{{ STATUS[o.status] }}</span></h1>
+<dl class="facts card">
+  <dt>Cliente</dt><dd><a href="{{ url_for('web.customer', cid=customer.id) }}">{{ customer.name }}</a></dd>
+  <dt>Descrição</dt><dd>{{ o.description }}</dd>
+  <dt>Valor</dt><dd>{{ o.amount_cents|money }}</dd>
+  <dt>Entrega</dt><dd>{% if o.kind == 'new' %}{{ o.quantity }} serial(is) novo(s){% else %}renovação de {{ o.quantity }} licença(s){% endif %}, {{ o.validity_days }} dias</dd>
+  <dt>Vence</dt><dd>{{ o.due_at|date }}</dd>
+  <dt>Forma escolhida</dt><dd>{{ o.gateway or 'ainda não escolhida' }}</dd>
+  {% if o.paid_at %}<dt>Paga em</dt><dd>{{ o.paid_at|datetime }} ({{ o.paid_via }})</dd>{% endif %}
+  <dt>Link de pagamento</dt><dd><input class="mono" readonly value="{{ pay_url }}" onclick="this.select()"></dd>
+</dl>
+{% if o.serials %}
+<h2>Seriais entregues</h2>
+<pre class="mono">{{ o.serials }}</pre>
+{% endif %}
+{% if o.status == 'pending' %}
+<div class="toolbar">
+  <form method="post" action="{{ url_for('billing.order_action', oid=o.id, action='paid') }}"
+        onsubmit="return confirm('Confirmar o recebimento e entregar a cobrança?')">
+    {{ csrf() }}<button>Marcar como paga</button>
+  </form>
+  <form method="post" action="{{ url_for('billing.order_action', oid=o.id, action='cancel') }}"
+        onsubmit="return confirm('Cancelar esta cobrança?')">
+    {{ csrf() }}<button class="danger">Cancelar</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

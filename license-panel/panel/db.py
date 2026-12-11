@@ -80,6 +80,31 @@ CREATE TABLE IF NOT EXISTS builds (
     run_url TEXT NOT NULL DEFAULT '',
     error TEXT NOT NULL DEFAULT ''
 );
+
+CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY,
+    token TEXT NOT NULL UNIQUE,
+    customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 0,
+    license_ids TEXT NOT NULL DEFAULT '',
+    validity_days INTEGER NOT NULL,
+    description TEXT NOT NULL,
+    amount_cents INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    gateway TEXT NOT NULL DEFAULT '',
+    gateway_id TEXT NOT NULL DEFAULT '',
+    pay_code TEXT NOT NULL DEFAULT '',
+    pay_qr TEXT NOT NULL DEFAULT '',
+    pay_link TEXT NOT NULL DEFAULT '',
+    serials TEXT NOT NULL DEFAULT '',
+    paid_via TEXT NOT NULL DEFAULT '',
+    created_by TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    due_at INTEGER NOT NULL,
+    paid_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS orders_customer ON orders(customer_id);
 """
 
 

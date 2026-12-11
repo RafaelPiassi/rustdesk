@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Pagamento{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Pagamento</h1>
+  <p>{{ customer.name }}</p>
+  <dl class="facts">
+    <dt>Descrição</dt><dd>{{ o.description }}</dd>
+    <dt>Valor</dt><dd><b>{{ o.amount_cents|money }}</b></dd>
+    <dt>Situação</dt><dd>{{ STATUS[o.status] }}</dd>
+  </dl>
+
+  {% if o.status == 'paid' %}
+    <p>Pagamento confirmado. Obrigado!</p>
+    {% if o.serials %}
+      <h2>Seus seriais</h2>
+      <p class="muted">Ative cada serial em um computador. A validade de {{ o.validity_days }} dias começa na ativação.</p>
+      <pre class="mono">{{ o.serials }}</pre>
+    {% else %}
+      <p>As licenças foram renovadas por {{ o.validity_days }} dias. Os computadores recebem a nova validade na próxima verificação.</p>
+    {% endif %}
+  {% elif o.status == 'canceled' or expired %}
+    <p>Esta cobrança não está mais aberta. Fale com quem a enviou.</p>
+  {% else %}
+    {% if methods %}
+    <form method="post" class="toolbar">
+      {{ csrf() }}
+      <span class="muted">Escolha como pagar:</span>
+      {% for m in methods %}
+        <button name="method" value="{{ m.name }}" class="{{ '' if o.gateway == m.name else 'secondary' }}">{{ m.label }}</button>
+      {% endfor %}
+    </form>
+    {% else %}
+    <p class="muted">Nenhuma forma de pagamento disponível no momento.</p>
+    {% endif %}
+
+    {% if o.pay_qr %}<img class="preview" src="data:image/png;base64,{{ o.pay_qr }}" alt="QR Code" width="200" height="200">{% endif %}
+    {% if o.pay_code %}
+      <label>{{ 'Código PicPay' if o.gateway == 'picpay' else 'Pix copia e cola' }}
+        <textarea class="mono" readonly rows="4" onclick="this.select()">{{ o.pay_code }}</textarea></label>
+      <p class="muted">{{ 'Abra o app PicPay e leia o QR Code.' if o.gateway == 'picpay' else 'Pague no app do seu banco. A confirmação do Pix direto é feita pelo financeiro.' }}</p>
+    {% endif %}
+    {% if o.pay_link %}
+      <p><a class="button" href="{{ o.pay_link }}" rel="noopener">Continuar no {{ {'mercadopago': 'Mercado Pago', 'paypal': 'PayPal'}.get(o.gateway, 'site de pagamento') }}</a></p>
+    {% endif %}
+    {% if o.gateway and o.gateway != 'manual' %}<p class="muted">Depois de pagar, recarregue esta página: a confirmação é automática.</p>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

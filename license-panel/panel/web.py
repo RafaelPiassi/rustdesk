@@ -54,7 +54,7 @@ def load_user_and_check_csrf():
     uid = session.get("uid")
     if uid is not None:
         g.user = db.get().execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
-    exempt = request.blueprint == "api" or (request.endpoint or "").endswith("build_pack")
+    exempt = request.blueprint in ("api", "webhooks") or (request.endpoint or "").endswith("build_pack")
     if request.method == "POST" and not exempt:
         sent = request.form.get("csrf", "")
         if not sent or not hmac.compare_digest(sent, session.get("csrf", "")):
@@ -427,3 +427,4 @@ def register_filters(app):
     app.jinja_env.filters["datetime"] = lambda ts: fmt_time(ts, True)
     app.jinja_env.globals["csrf_token"] = csrf_token
     app.jinja_env.globals["STATE_LABELS"] = licensing.STATE_LABELS
+    app.jinja_env.filters["money"] = lambda c: "R$ " + f"{(c or 0) / 100:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
