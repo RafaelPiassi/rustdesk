@@ -47,6 +47,26 @@ licença, rode pelo prompt: `instalar-cliente.cmd XXXX-XXXX-XXXX-XXXX-XXXX`.
 Os seriais são gerados no painel: `http://IP-DO-SERVIDOR:8000` → Clientes →
 Gerar seriais.
 
+## Pagamentos pela internet (opcional)
+
+Para o cliente pagar pelo link da cobrança e os gateways (Mercado Pago, PayPal,
+PicPay) avisarem o painel, a página de pagamento precisa estar na internet com
+HTTPS. O `publicar-internet.ps1` publica **só** `/pagar`, `/webhooks/pagamento`
+e `/static`; login e administração continuam só na rede local.
+
+1. Tenha um nome apontando para o IP público da rede (ex.: DuckDNS, que aceita
+   subdomínios: `licencas.seunome.duckdns.org`).
+2. Rode como administrador:
+   `powershell -ExecutionPolicy Bypass -File .\publicar-internet.ps1 -Dominio licencas.seunome.duckdns.org`
+3. No roteador, encaminhe **TCP 80 e 443** (e UDP 443) para este PC. O
+   certificado Let's Encrypt sai sozinho assim que as portas abrem
+   (`docker compose logs -f caddy`).
+
+O script grava no `.env` `COMPOSE_FILE`, `PAY_DOMAIN` e `PAY_PUBLIC_URL`; o
+`PANEL_PUBLIC_URL` (usado pelos clientes e pelos instaladores) não muda. Para
+tirar do ar: `.\publicar-internet.ps1 -Remover`. O certificado fica em
+`dados\caddy`.
+
 ## Backup
 
 A pasta `dados\` guarda a chave do servidor de ID, a chave de assinatura das

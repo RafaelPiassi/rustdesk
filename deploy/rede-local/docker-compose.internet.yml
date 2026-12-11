@@ -1,0 +1,24 @@
+# Publica na internet só a página de pagamento e os webhooks do painel (veja
+# Caddyfile.internet). Ative com publicar-internet.ps1, que grava no .env:
+#   COMPOSE_FILE=docker-compose.yml;docker-compose.internet.yml
+#   PAY_DOMAIN=licencas.seudominio   PAY_PUBLIC_URL=https://licencas.seudominio
+services:
+  licencas:
+    environment:
+      # O IP real do visitante chega pelo Caddy (limites de tentativas por IP).
+      PANEL_TRUSTED_PROXIES: "1"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      PAY_DOMAIN: ${PAY_DOMAIN:?defina PAY_DOMAIN no .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile.internet:/etc/caddy/Caddyfile:ro
+      - ./dados/caddy:/data
+    depends_on:
+      - licencas

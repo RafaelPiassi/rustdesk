@@ -50,7 +50,7 @@ def create_app(config: dict | None = None) -> Flask:
     # Payments: the methods the customer may choose on a charge's page, and
     # each gateway's credentials (see payments.py and the README).
     for name, default in (
-        ("PAY_METHODS", "manual"), ("PAY_REF_PREFIX", "BS"), ("PAY_DUE_DAYS", "7"),
+        ("PAY_METHODS", "manual"), ("PAY_REF_PREFIX", "BS"), ("PAY_DUE_DAYS", "7"), ("PAY_PUBLIC_URL", ""),
         ("PIX_KEY", ""), ("PIX_NAME", ""), ("PIX_CITY", ""),
         ("MERCADOPAGO_ACCESS_TOKEN", ""), ("MERCADOPAGO_WEBHOOK_SECRET", ""),
         ("PAYPAL_CLIENT_ID", ""), ("PAYPAL_CLIENT_SECRET", ""), ("PAYPAL_ENV", "sandbox"), ("PAYPAL_WEBHOOK_ID", ""),

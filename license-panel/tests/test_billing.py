@@ -314,3 +314,15 @@ def test_admin_manual_payment_cancel_and_pages(app, client):
     assert client.post("/orders/check", data={"csrf": token}).status_code == 302
     assert app.test_client().get("/pagar/nao-existe").status_code == 404
     assert app.test_client().get("/orders").status_code == 302                       # admin only
+
+
+def test_pay_public_url_overrides_only_the_payment_links(app, client, fake):
+    app.config["PAY_PUBLIC_URL"] = "https://licencas.exemplo.duckdns.org/"
+    login(client)
+    cid, token = new_customer(client)
+    oid, ptoken = new_order(client, cid, token)
+    assert f"https://licencas.exemplo.duckdns.org/pagar/{ptoken}" in client.get(f"/orders/{oid}").get_data(as_text=True)
+    choose(app.test_client(), ptoken, "paypal")
+    ctx = next(iter(fake.pp_orders.values()))["return"]["paypal"]["experience_context"]
+    assert ctx["return_url"] == f"https://licencas.exemplo.duckdns.org/pagar/{ptoken}/paypal"
+    assert app.config["PUBLIC_URL"] == "https://licencas.test"

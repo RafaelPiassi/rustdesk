@@ -1,0 +1,23 @@
+# Publica na internet, com HTTPS automático (Let's Encrypt), SÓ o que os clientes
+# e os gateways de pagamento precisam: a página de pagamento e os webhooks.
+# A administração do painel continua só na rede local (http://IP:8000).
+{$PAY_DOMAIN} {
+	encode gzip
+
+	@publico path /pagar/* /webhooks/pagamento/* /static/*
+	handle @publico {
+		reverse_proxy licencas:8000
+	}
+	handle {
+		respond "Não encontrado" 404
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		# O link de pagamento é o segredo da cobrança: não vaza no Referer para os gateways.
+		Referrer-Policy no-referrer
+		-Server
+	}
+}

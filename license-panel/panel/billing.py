@@ -42,7 +42,11 @@ def _cents(text) -> int | None:
 
 
 def _base_url() -> str:
-    return current_app.config["PUBLIC_URL"] or request.url_root.rstrip("/")
+    """Where customers and gateways reach the payment pages. PAY_PUBLIC_URL lets a
+    LAN-only panel publish just those pages without changing PANEL_PUBLIC_URL,
+    which the clients and the brand builds use."""
+    cfg = current_app.config
+    return (cfg.get("PAY_PUBLIC_URL") or cfg["PUBLIC_URL"] or request.url_root).rstrip("/")
 
 
 def _order(oid=None, token=None):

@@ -115,7 +115,9 @@ do link confere o pagamento ao ser aberta, e **Cobranças → Conferir pagamento
 confere todas as pendentes.
 
 **Os gateways precisam alcançar o painel pela internet, com HTTPS.** Numa
-instalação só de rede local, use apenas o Pix (`PAY_METHODS=manual`).
+instalação de rede local, publique só as páginas de pagamento com
+`deploy/rede-local/publicar-internet.ps1` (grava `PAY_PUBLIC_URL`), ou use apenas
+o Pix (`PAY_METHODS=manual`).
 
 Webhooks a cadastrar em cada gateway:
 
@@ -182,6 +184,7 @@ python3 res/branding/apply_brand.py pacote-da-marca.zip   # ou uma pasta com bra
 | `PAY_METHODS` | formas que o cliente pode escolher, ex.: `manual,mercadopago,paypal,picpay`; só aparecem as que têm credenciais (padrão `manual`) |
 | `PAY_REF_PREFIX` | prefixo da referência enviada aos gateways (`BS-12`); use outro num painel de testes que use a mesma conta |
 | `PAY_DUE_DAYS` | prazo do link de pagamento, em dias (7) |
+| `PAY_PUBLIC_URL` | endereço HTTPS dos links de pagamento e dos webhooks, quando difere de `PANEL_PUBLIC_URL` (ex.: painel só na rede local com as páginas de pagamento publicadas; veja `deploy/rede-local/publicar-internet.ps1`) |
 | `PIX_KEY`, `PIX_NAME`, `PIX_CITY` | Pix copia e cola |
 | `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` | Mercado Pago (Checkout Pro) |
 | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV`, `PAYPAL_WEBHOOK_ID` | PayPal; `PAYPAL_ENV` é `sandbox` ou `producao` |
