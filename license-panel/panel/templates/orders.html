@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Cobranças{% endblock %}
+{% block content %}
+<h1>Cobranças</h1>
+<p class="muted">Formas oferecidas ao cliente: {{ methods|join(', ') if methods else 'nenhuma configurada (veja o README)' }}.
+Crie a cobrança na página do cliente e envie o link de pagamento.</p>
+<form method="post" action="{{ url_for('billing.orders_check') }}" class="toolbar">
+  {{ csrf() }}<button class="secondary">Conferir pagamentos nos gateways</button>
+</form>
+<div class="scroll">
+<table>
+  <thead><tr><th>#</th><th>Cliente</th><th>Descrição</th><th>Valor</th><th>Forma</th><th>Situação</th><th>Criada</th><th>Paga</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td><a href="{{ url_for('billing.order', oid=o.id) }}">{{ o.id }}</a></td>
+      <td><a href="{{ url_for('web.customer', cid=o.customer_id) }}">{{ o.customer }}</a></td>
+      <td>{{ o.description }}</td>
+      <td>{{ o.amount_cents|money }}</td>
+      <td>{{ o.gateway or '—' }}</td>
+      <td><span class="badge {{ {'paid': 'active', 'pending': 'expiring', 'canceled': 'revoked'}[o.status] }}">{{ STATUS[o.status] }}</span></td>
+      <td>{{ o.created_at|date }}</td>
+      <td>{{ o.paid_at|datetime }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">Nenhuma cobrança.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
