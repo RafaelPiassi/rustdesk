@@ -109,6 +109,20 @@ aparecem na mesma página do link. Se o cliente trocar de forma, a cobrança
 anterior é conferida: se já tinha sido paga, vale; se não, é cancelada (o PicPay
 só cancela QR Code não pago, nunca estorna).
 
+A página do link aparece em português e em inglês, chinês simplificado, hindi,
+espanhol, árabe (da direita para a esquerda), francês, bengali e russo: o idioma
+vem de `?lang=xx` (guardado num cookie), senão do navegador, senão português, e
+pode ser trocado no seletor da página. As traduções ficam em
+`panel/i18n/<código>.json`, com o texto em português como chave; texto sem
+tradução sai em português. O painel administrativo continua só em português.
+
+Quando o PayPal é oferecido, a página mostra também o valor aproximado na moeda
+do idioma (USD; EUR em espanhol e francês; CNY em chinês; INR em hindi, com USD
+ao lado). É só exibição: o pedido no PayPal continua em reais e o PayPal converte
+pela cotação dele. As cotações de referência do BCE vêm da Frankfurter
+(`api.frankfurter.dev`, sem chave; a consulta leva só os códigos das moedas) e
+ficam 6 horas em memória; se a consulta falhar, a conversão não aparece.
+
 A notificação de cada gateway só dispara a conferência: o status, o valor e a
 cobrança são sempre lidos na API do gateway. Para não depender só dela, a página
 do link confere o pagamento ao ser aberta, e **Cobranças → Conferir pagamentos**

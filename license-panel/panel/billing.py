@@ -12,14 +12,16 @@ from flask import (
     abort,
     current_app,
     flash,
+    g,
     jsonify,
+    make_response,
     redirect,
     render_template,
     request,
     url_for,
 )
 
-from . import db, licensing, payments
+from . import db, fx, i18n, licensing, payments
 from .api import RateLimiter, client_ip
 from .web import actor, login_required
 
@@ -39,6 +41,12 @@ def _cents(text) -> int | None:
     except ValueError:
         return None
     return c if c > 0 else None
+
+
+def default_description(kind, quantity, days, lang=i18n.DEFAULT) -> str:
+    if kind == "new":
+        return i18n.translate("{n} licença(s) de acesso remoto, {dias} dias", lang, n=quantity, dias=days)
+    return i18n.translate("Renovação de {n} licença(s) de acesso remoto por {dias} dias", lang, n=quantity, dias=days)
 
 
 def _base_url() -> str:
@@ -173,8 +181,7 @@ def order_create(cid):
         flash("Informe o valor, a validade e, na renovação, as licenças.", "error")
         return redirect(url_for("web.customer", cid=cid))
     description = (f.get("description", "").strip()[:200]
-                   or (f"{quantity} licença(s) de acesso remoto, {days} dias" if kind == "new"
-                       else f"Renovação de {len(ids)} licença(s) de acesso remoto por {days} dias"))
+                   or default_description(kind, quantity if kind == "new" else len(ids), days))
     now = db.now()
     due_days = max(1, min(60, int(current_app.config["PAY_DUE_DAYS"] or 7)))
     cur = db.get().execute(
@@ -248,8 +255,20 @@ def pay(token):
     o = _order(token=token)
     if o["status"] == "pending" and check(o):
         o = _order(token=token)
-    return render_template("pay.html", o=o, customer=_customer(o["customer_id"]), STATUS=STATUS_LABELS,
-                           methods=payments.enabled(), expired=o["status"] == "pending" and o["due_at"] < db.now())
+    lang = g.lang = i18n.choose()
+    methods = payments.enabled()
+    expired = o["status"] == "pending" and o["due_at"] < db.now()
+    description = o["description"]
+    if lang != i18n.DEFAULT and description == default_description(o["kind"], o["quantity"], o["validity_days"]):
+        description = default_description(o["kind"], o["quantity"], o["validity_days"], lang)
+    # Approximate value in the customer's currency, next to PayPal (display only: the order stays in BRL).
+    paypal = (o["status"] == "pending" and not expired
+              and (o["gateway"] == "paypal" or any(m.name == "paypal" for m in methods)))
+    html = render_template("pay.html", o=o, customer=_customer(o["customer_id"]), STATUS=STATUS_LABELS,
+                           methods=methods, expired=expired, lang=lang, description=description,
+                           amount=fx.fmt(o["amount_cents"] / 100, "BRL", lang),
+                           paypal_estimate=fx.paypal_estimate(o["amount_cents"], lang) if paypal else None)
+    return i18n.remember(make_response(html))
 
 
 @bp.post("/pagar/<token>")

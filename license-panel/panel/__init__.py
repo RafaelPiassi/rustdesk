@@ -87,4 +87,7 @@ def create_app(config: dict | None = None) -> Flask:
     app.register_blueprint(billing.bp)
     app.register_blueprint(billing.hooks)
     web.register_filters(app)
+    from . import i18n
+
+    i18n.register(app)
     return app

@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+{% set page_lang = LANGUAGES.get(lang or 'pt', LANGUAGES['pt']) %}
+<html lang="{{ page_lang[1] }}" dir="{{ page_lang[2] }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Licenças{% endblock %} · Painel de licenças</title>
+  <title>{% block fulltitle %}{% block title %}Licenças{% endblock %} · Painel de licenças{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
 </head>
 <body>
@@ -28,7 +29,7 @@
 {% endif %}
 <main>
   {% for cat, msg in get_flashed_messages(with_categories=true) %}
-    <div class="flash {{ cat }}">{{ msg }}</div>
+    <div class="flash {{ cat }}">{{ t(msg) }}</div>
   {% endfor %}
   {% block content %}{% endblock %}
 </main>

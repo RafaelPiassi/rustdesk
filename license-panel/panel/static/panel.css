@@ -71,7 +71,7 @@ button.link { background: none; padding: 0; font-weight: 400; text-decoration: u
 .toolbar input { flex: 1 1 240px; }
 .scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th, td { text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 tr:last-child td { border-bottom: 0; }
 .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
@@ -111,3 +111,9 @@ img.preview.square { max-height: 64px; }
   .facts { grid-template-columns: 1fr; }
   .facts dd { margin-bottom: 8px; }
 }
+/* payment page: language picker and the PayPal estimate */
+.langs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 10px; margin: -4px 0 8px; font-size: .78rem; }
+.langs a { color: var(--muted); text-decoration: none; }
+.langs a:hover, .langs a:focus-visible { text-decoration: underline; }
+.langs a[aria-current] { color: var(--text); font-weight: 600; }
+p.fx { font-size: .85rem; }
